@@ -1,0 +1,2 @@
+USERS_COLLECTION = "users"
+TRANSLATIONS_COLLECTION = "translations"
