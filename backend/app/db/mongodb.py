@@ -2,6 +2,7 @@ from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.errors import PyMongoError
 
 from app.core.config import settings
+from app.models.collections import USERS_COLLECTION
 
 mongo_client: AsyncIOMotorClient | None = None
 mongo_db: AsyncIOMotorDatabase | None = None
@@ -10,8 +11,14 @@ mongo_db: AsyncIOMotorDatabase | None = None
 async def connect_to_mongo() -> None:
     global mongo_client, mongo_db
 
-    mongo_client = AsyncIOMotorClient(settings.mongodb_uri)
+    mongo_client = AsyncIOMotorClient(settings.mongodb_uri, serverSelectionTimeoutMS=3000)
     mongo_db = mongo_client[settings.mongodb_db_name]
+
+    try:
+        await mongo_db[USERS_COLLECTION].create_index("email", unique=True)
+    except PyMongoError:
+        # Keep the API available so /health/db can report the database status.
+        pass
 
 
 async def close_mongo_connection() -> None:
