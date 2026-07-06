@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     mongodb_uri: str = Field(default="mongodb://localhost:27017")
     mongodb_db_name: str = "mother_tongue_bridge"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
 
     model_config = SettingsConfigDict(
         env_file=".env",
