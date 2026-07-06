@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { simplifyText, translateText, generateSpeech } from "../services/api";
+import { createHistoryItem } from "../services/history";
 
 const STOP_WORDS = new Set([
   "a",
@@ -65,6 +67,9 @@ export default function Explanation() {
   const [simplifiedText, setSimplifiedText] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [audioLoading, setAudioLoading] = useState(false);
+  const audioRef = useRef(null);
 
   const keywords = useMemo(() => {
     const words = sourceText
@@ -76,6 +81,14 @@ export default function Explanation() {
     return Array.from(new Set(words || []));
   }, [sourceText]);
 
+  useEffect(() => {
+    return () => {
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+      }
+    };
+  }, [audioUrl]);
+
   async function handleExplain() {
     if (!sourceText.trim()) {
       setMessage("Please enter text to explain.");
@@ -86,32 +99,20 @@ export default function Explanation() {
     setMessage("Preparing an easy Marathi explanation...");
 
     try {
-      const [translateResponse, simplifyResponse] = await Promise.all([
-        fetch(`${import.meta.env.VITE_API_URL || "/api/v1"}/translate`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: sourceText }),
-        }),
-        fetch(`${import.meta.env.VITE_API_URL || "/api/v1"}/simplify`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: sourceText }),
-        }),
+      const [translationData, simplifyData] = await Promise.all([
+        translateText(sourceText),
+        simplifyText(sourceText),
       ]);
-
-      const translationData = await translateResponse.json().catch(() => null);
-      const simplifyData = await simplifyResponse.json().catch(() => null);
-
-      if (!translateResponse.ok) {
-        throw new Error(translationData?.detail || "Translation failed.");
-      }
-
-      if (!simplifyResponse.ok) {
-        throw new Error(simplifyData?.detail || "Simplification failed.");
-      }
 
       setTranslatedText(translationData?.translated_text || "");
       setSimplifiedText(simplifyData?.simplified_text || "");
+      await createHistoryItem({
+        item_type: "explanation",
+        title: "Explanation generated",
+        summary: `Translated and simplified ${sourceText.slice(0, 80)}${sourceText.length > 80 ? "..." : ""}`,
+        content: simplifyData?.simplified_text || "",
+        metadata: { translated_text: translationData?.translated_text || "" },
+      });
       setMessage("Explanation ready.");
     } catch (error) {
       setTranslatedText("");
@@ -120,6 +121,69 @@ export default function Explanation() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleGenerateAudio() {
+    if (!translatedText.trim() && !simplifiedText.trim()) {
+      setMessage("Generate an explanation before creating audio.");
+      return;
+    }
+
+    const textToSpeak = simplifiedText.trim() || translatedText.trim();
+    if (!textToSpeak) {
+      setMessage("No text available for audio.");
+      return;
+    }
+
+    setAudioLoading(true);
+    setMessage("Generating audio...");
+
+    try {
+      const data = await generateSpeech(textToSpeak, "mr-IN");
+
+      const nextAudioUrl = `${import.meta.env.VITE_API_URL || "/api/v1"}${data?.audio_url || ""}`;
+      setAudioUrl(nextAudioUrl);
+      setMessage("Audio ready. Click play to hear it.");
+    } catch (error) {
+      setAudioUrl("");
+      setMessage(error.message || "Unable to generate audio.");
+    } finally {
+      setAudioLoading(false);
+    }
+  }
+
+  function handlePlay() {
+    audioRef.current?.play();
+  }
+
+  function handlePause() {
+    audioRef.current?.pause();
+  }
+
+  function handleStop() {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  }
+
+  function handleReplay() {
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+    }
+  }
+
+  function handleDownload() {
+    if (!audioUrl) {
+      setMessage("Generate audio first to download it.");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = audioUrl;
+    link.download = "explanation-audio.mp3";
+    link.click();
   }
 
   return (
@@ -213,6 +277,48 @@ export default function Explanation() {
                 <p className="whitespace-pre-wrap text-ink/80">{highlightText(simplifiedText, keywords)}</p>
               ) : (
                 <p className="text-ink/65">The simpler school-friendly explanation will appear here.</p>
+              )}
+            </div>
+
+            <div className="mt-5 rounded-xl border border-ink/10 bg-mist p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-bold text-ink">Audio player</p>
+                  <p className="text-sm text-ink/65">Play the explanation aloud with the built-in audio controls.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGenerateAudio}
+                  disabled={audioLoading}
+                  className="rounded-lg bg-coral px-4 py-2 text-sm font-bold text-white transition hover:bg-coral/90 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {audioLoading ? "Creating..." : "Generate audio"}
+                </button>
+              </div>
+
+              {audioUrl ? (
+                <>
+                  <audio ref={audioRef} src={audioUrl} className="mt-4 w-full" preload="metadata" />
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="button" onClick={handlePlay} className="rounded-lg bg-leaf px-3 py-2 text-sm font-semibold text-white transition hover:bg-leaf/90">
+                      Play
+                    </button>
+                    <button type="button" onClick={handlePause} className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]">
+                      Pause
+                    </button>
+                    <button type="button" onClick={handleStop} className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]">
+                      Stop
+                    </button>
+                    <button type="button" onClick={handleReplay} className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]">
+                      Replay
+                    </button>
+                    <button type="button" onClick={handleDownload} className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]">
+                      Download Audio
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="mt-4 text-sm text-ink/65">Generate audio to unlock the player controls.</p>
               )}
             </div>
           </div>

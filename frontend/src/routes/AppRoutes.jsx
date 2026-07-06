@@ -5,6 +5,7 @@ import Home from "../pages/Home.jsx";
 import Login from "../pages/Login.jsx";
 import Register from "../pages/Register.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
+import Chat from "../pages/Chat.jsx";
 import Explanation from "../pages/Explanation.jsx";
 import Translator from "../pages/Translator.jsx";
 import Profile from "../pages/Profile.jsx";
@@ -22,6 +23,7 @@ export default function AppRoutes() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/translator" element={<Translator />} />
         <Route path="/explanation" element={<Explanation />} />
+        <Route path="/chat" element={<Chat />} />
         <Route path="/profile" element={<Profile />} />
       </Route>
 

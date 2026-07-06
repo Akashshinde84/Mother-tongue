@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: mother-tongue-bridge-api
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: MTB_APP_ENV
+        value: production
+      - key: MTB_DEBUG
+        value: "false"
+      - key: MTB_CORS_ORIGINS
+        value: https://mother-tongue-bridge.vercel.app,http://localhost:5173
+      - key: MTB_FRONTEND_ORIGIN
+        value: https://mother-tongue-bridge.vercel.app
+      - key: MTB_JWT_SECRET_KEY
+        generateValue: true
+      - key: MTB_MONGODB_URI
+        sync: false
+      - key: MTB_GEMINI_API_KEY
+        sync: false
+      - key: MTB_GOOGLE_TTS_API_KEY
+        sync: false

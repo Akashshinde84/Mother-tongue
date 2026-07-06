@@ -7,7 +7,7 @@ from pymongo.errors import DuplicateKeyError
 from app.core.security import hash_password, verify_password
 from app.db.mongodb import get_database
 from app.models.collections import USERS_COLLECTION
-from app.schemas.user import UserCreate, UserResponse
+from app.schemas.user import PasswordChange, UserCreate, UserResponse, UserUpdate
 from app.utils.mongo import serialize_document
 
 
@@ -61,6 +61,38 @@ class UserService:
             return None
 
         return UserResponse(**serialize_document(document))
+
+    @staticmethod
+    async def update_user(user_id: str, payload: UserUpdate) -> UserResponse | None:
+        db = get_database()
+        updates: dict = {"updated_at": datetime.now(timezone.utc)}
+        for field, value in payload.model_dump(exclude_none=True).items():
+            updates[field] = value
+
+        if not updates:
+            return await UserService.get_user_by_id(user_id)
+
+        result = await db[USERS_COLLECTION].update_one({"_id": ObjectId(user_id)}, {"$set": updates})
+        if result.matched_count == 0:
+            return None
+
+        return await UserService.get_user_by_id(user_id)
+
+    @staticmethod
+    async def change_password(user_id: str, payload: PasswordChange) -> bool:
+        db = get_database()
+        document = await db[USERS_COLLECTION].find_one({"_id": ObjectId(user_id)})
+        if document is None:
+            return False
+
+        if not verify_password(payload.current_password, document["hashed_password"]):
+            return False
+
+        await db[USERS_COLLECTION].update_one(
+            {"_id": ObjectId(user_id)},
+            {"$set": {"hashed_password": hash_password(payload.new_password), "updated_at": datetime.now(timezone.utc)}},
+        )
+        return True
 
     @staticmethod
     async def get_user_document_by_email(email: str) -> dict | None:

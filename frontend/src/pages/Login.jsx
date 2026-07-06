@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginUser, saveAuthSession } from "../services/auth";
+import { loginUser, saveAuthSession } from "../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -76,9 +76,16 @@ export default function Login() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="focus-ring w-full rounded-md bg-leaf px-4 py-3 text-sm font-bold text-white transition hover:bg-leaf/90 disabled:cursor-not-allowed disabled:opacity-70"
+            className="focus-ring flex w-full items-center justify-center rounded-md bg-leaf px-4 py-3 text-sm font-bold text-white transition hover:bg-leaf/90 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {isSubmitting ? "Logging in..." : "Login"}
+            {isSubmitting ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Logging in...
+              </span>
+            ) : (
+              "Login"
+            )}
           </button>
         </form>
 

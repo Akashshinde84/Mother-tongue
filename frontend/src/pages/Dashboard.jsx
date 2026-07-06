@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { deleteHistoryItem, getHistoryItems } from "../services/history";
+
 const quickActions = [
   { title: "Upload Notes", description: "Drop in class notes or documents to translate", icon: "📄" },
   { title: "Translate", description: "Translate phrases instantly between languages", icon: "🌐" },
@@ -5,13 +8,36 @@ const quickActions = [
   { title: "Voice", description: "Hear translations spoken aloud", icon: "🎧" },
 ];
 
-const historyItems = [
-  { text: "Translated a travel phrase to Hindi", time: "10 mins ago" },
-  { text: "Saved a Marathi greeting for later", time: "1 hour ago" },
-  { text: "Reviewed pronunciation for Tamil", time: "Yesterday" },
-];
-
 export default function Dashboard() {
+  const [historyItems, setHistoryItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    async function loadHistory() {
+      setLoading(true);
+      try {
+        const items = await getHistoryItems(10);
+        setHistoryItems(items);
+      } catch (error) {
+        setMessage(error.message || "Unable to load history.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadHistory();
+  }, []);
+
+  async function handleDelete(itemId) {
+    try {
+      await deleteHistoryItem(itemId);
+      setHistoryItems((current) => current.filter((item) => item.id !== itemId));
+      setMessage("History item removed.");
+    } catch (error) {
+      setMessage(error.message || "Could not delete history item.");
+    }
+  }
   return (
     <section className="space-y-6">
       <div className="rounded-2xl border border-ink/10 bg-gradient-to-br from-leaf via-leaf/90 to-coral p-6 text-white shadow-soft">
@@ -45,15 +71,37 @@ export default function Dashboard() {
           </div>
 
           <div className="mt-4 space-y-3">
-            {historyItems.map((item) => (
-              <div key={item.text} className="flex items-center justify-between rounded-lg border border-ink/10 bg-mist/70 px-4 py-3">
-                <p className="text-sm font-medium text-ink/75">{item.text}</p>
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
-                  {item.time}
-                </span>
+            {loading ? (
+              <div className="flex items-center justify-center rounded-lg border border-dashed border-ink/10 bg-mist/70 px-4 py-6 text-sm text-ink/65">
+                Loading history...
               </div>
-            ))}
+            ) : historyItems.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-ink/10 bg-mist/70 px-4 py-6 text-sm text-ink/65">
+                No history yet. Start translating or explaining content to build your record.
+              </div>
+            ) : (
+              historyItems.map((item) => (
+                <div key={item.id} className="flex flex-col gap-2 rounded-lg border border-ink/10 bg-mist/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{item.title}</p>
+                    <p className="text-sm text-ink/65">{item.summary}</p>
+                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
+                      {item.item_type}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item.id)}
+                    className="rounded-md border border-ink/15 bg-white px-3 py-2 text-sm font-semibold text-coral transition hover:bg-coral/10"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))
+            )}
           </div>
+
+          {message ? <p className="mt-3 text-sm text-ink/65">{message}</p> : null}
         </div>
 
         <div className="rounded-xl border border-ink/10 bg-white p-6 shadow-soft">
