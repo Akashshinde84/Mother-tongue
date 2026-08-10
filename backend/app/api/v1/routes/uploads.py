@@ -33,7 +33,6 @@ async def upload_file(file: UploadFile = File(...)):
         handle.write(content)
 
     metadata = {
-        "id": file_id,
         "filename": safe_name,
         "stored_name": stored_name,
         "content_type": file.content_type,
@@ -42,11 +41,13 @@ async def upload_file(file: UploadFile = File(...)):
         "storage_path": str(destination),
     }
 
+    mongo_saved = True
     try:
         db = get_database()
-        await db[UPLOADS_COLLECTION].insert_one(metadata)
+        result = await db[UPLOADS_COLLECTION].insert_one(metadata)
+        file_id = str(result.inserted_id)
     except PyMongoError:
-        metadata["mongo_saved"] = False
+        mongo_saved = False
 
     return {
         "id": file_id,
@@ -55,5 +56,5 @@ async def upload_file(file: UploadFile = File(...)):
         "size_bytes": len(content),
         "storage_path": str(destination),
         "message": "File uploaded successfully",
-        "mongo_saved": metadata.get("mongo_saved", True),
+        "mongo_saved": mongo_saved,
     }

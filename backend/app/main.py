@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -12,9 +12,16 @@ from app.db.mongodb import close_mongo_connection, connect_to_mongo
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await connect_to_mongo()
+    try:
+        await connect_to_mongo()
+    except Exception as e:
+        print(f"WARNING: MongoDB connection failed: {e}")
+        print("The API will start, but features requiring MongoDB will be unavailable.")
     yield
-    await close_mongo_connection()
+    try:
+        await close_mongo_connection()
+    except Exception:
+        pass
 
 
 app = FastAPI(
@@ -55,5 +62,5 @@ async def health_check():
 async def serve_audio(file_name: str):
     file_path = Path(__file__).resolve().parent.parent / "uploads" / "audio" / file_name
     if not file_path.exists():
-        raise FileNotFoundError(file_name)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audio file not found.")
     return FileResponse(file_path, media_type="audio/mpeg", filename=file_name)

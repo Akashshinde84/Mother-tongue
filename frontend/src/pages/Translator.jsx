@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { translateText } from "../services/api";
 import FileUpload from "../components/FileUpload";
 
 export default function Translator() {
@@ -19,18 +20,7 @@ export default function Translator() {
     setMessage("Translating...");
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "/api/v1"}/translate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: sourceText }),
-      });
-
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(data?.detail || "Translation failed.");
-      }
-
+      const data = await translateText(sourceText);
       setTranslatedText(data?.translated_text || "");
       setMessage("Translation complete.");
     } catch (error) {

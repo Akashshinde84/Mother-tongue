@@ -76,18 +76,23 @@ export default function FileUpload() {
     setMessage("Uploading...");
 
     try {
-      const formData = new FormData();
-      files.forEach((file) => formData.append("file", file));
+      for (let i = 0; i < files.length; i++) {
+        const formData = new FormData();
+        formData.append("file", files[i]);
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "/api/v1"}/uploads`, {
-        method: "POST",
-        body: formData,
-      });
+        setProgress(Math.round(((i) / files.length) * 100));
+        setMessage(`Uploading ${files[i].name}...`);
 
-      const data = await response.json().catch(() => null);
+        const response = await fetch(`${import.meta.env.VITE_API_URL || "/api/v1"}/uploads`, {
+          method: "POST",
+          body: formData,
+        });
 
-      if (!response.ok) {
-        throw new Error(data?.detail || "Upload failed.");
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          throw new Error(data?.detail || `Upload failed for ${files[i].name}`);
+        }
       }
 
       setProgress(100);

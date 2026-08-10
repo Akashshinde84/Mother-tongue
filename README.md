@@ -1,8 +1,25 @@
 # Mother Tongue Bridge
 
-Mother Tongue Bridge is a full-stack language-learning assistant that helps users translate, simplify, and understand educational content in a more accessible way. The app combines a React frontend with a FastAPI backend and AI-powered features such as translation, simplification, doubt solving, and text-to-speech.
+<div align="center">
+  <img src="https://img.shields.io/badge/Status-Hackathon%20Ready-brightgreen" alt="Status" />
+  <img src="https://img.shields.io/badge/Stack-FastAPI%20%2B%20React-blue" alt="Stack" />
+  <img src="https://img.shields.io/badge/AI-Gemini%20%2B%20TTS-purple" alt="AI" />
+</div>
 
-## Features
+<p align="center">
+  <strong>Bridging language barriers for students with AI-powered translation, explanation, doubt-solving, and speech.</strong>
+</p>
+
+Mother Tongue Bridge is a full-stack language-learning assistant designed to make educational content easier to understand. Users can translate text, simplify explanations, ask doubts in simple language, and hear the content spoken aloud in a more accessible voice.
+
+## ✨ Why this project stands out
+
+- Makes learning content easier to understand for students
+- Combines translation, simplification, and audio in one experience
+- Helps users ask questions and get instant explanations
+- Built as a polished full-stack hackathon project with modern UI
+
+## 🚀 Core Features
 
 - User authentication and profile management
 - Text translation and content simplification
@@ -11,7 +28,7 @@ Mother Tongue Bridge is a full-stack language-learning assistant that helps user
 - History and dashboard experience
 - Responsive UI for desktop and mobile
 
-## Tech Stack
+## 🛠 Tech Stack
 
 ### Frontend
 - React
@@ -28,7 +45,7 @@ Mother Tongue Bridge is a full-stack language-learning assistant that helps user
 - Gemini API integration
 - Google Text-to-Speech integration
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 backend/
@@ -48,7 +65,7 @@ frontend/
     services/
 ```
 
-## Getting Started
+## ▶️ Getting Started
 
 ### 1. Clone the repository
 
@@ -93,7 +110,7 @@ The app will be available at:
 - Backend: http://127.0.0.1:8000/
 - API docs: http://127.0.0.1:8000/docs
 
-## Environment Variables
+## 🔐 Environment Variables
 
 ### Backend
 - `MTB_MONGODB_URI`
@@ -105,11 +122,11 @@ The app will be available at:
 ### Frontend
 - `VITE_API_URL`
 
-## Deployment
+## 🌐 Deployment
 
 Deployment steps for Vercel, Render, and MongoDB Atlas are documented in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## Demo Flow
+## 🎯 Demo Flow
 
 A simple hackathon demo flow:
 1. Register or log in
@@ -118,6 +135,6 @@ A simple hackathon demo flow:
 4. Ask a doubt and receive an explanation
 5. Generate speech from the explanation
 
-## License
+## 📜 License
 
 This project is intended for educational and hackathon purposes.

@@ -21,7 +21,9 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const message = error?.response?.data?.detail || error?.message || "Request failed.";
-    return Promise.reject(new Error(message));
+    const apiError = new Error(message);
+    apiError.status = error?.response?.status;
+    return Promise.reject(apiError);
   }
 );
 

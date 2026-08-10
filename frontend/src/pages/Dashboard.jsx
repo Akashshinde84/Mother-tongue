@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { deleteHistoryItem, getHistoryItems } from "../services/history";
 
 const quickActions = [
-  { title: "Upload Notes", description: "Drop in class notes or documents to translate", icon: "📄" },
-  { title: "Translate", description: "Translate phrases instantly between languages", icon: "🌐" },
-  { title: "Explain", description: "Get simple explanations of tricky words", icon: "💡" },
-  { title: "Voice", description: "Hear translations spoken aloud", icon: "🎧" },
+  { title: "Upload Notes", description: "Drop in class notes or documents to translate", icon: "📄", to: "/translator" },
+  { title: "Translate", description: "Translate phrases instantly between languages", icon: "🌐", to: "/translator" },
+  { title: "Explain", description: "Get simple explanations of tricky words", icon: "💡", to: "/explanation" },
+  { title: "Chat", description: "Ask doubts and get simple answers", icon: "🎧", to: "/chat" },
 ];
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [historyItems, setHistoryItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -50,16 +52,20 @@ export default function Dashboard() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {quickActions.map((action) => (
-          <article key={action.title} className="rounded-xl border border-ink/10 bg-white p-5 shadow-soft">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-xl">
-              {action.icon}
-            </div>
-            <h2 className="mt-4 text-lg font-bold text-ink">{action.title}</h2>
-            <p className="mt-2 text-sm text-ink/65">{action.description}</p>
-            <button className="focus-ring mt-4 rounded-md bg-leaf px-3 py-2 text-sm font-semibold text-white transition hover:bg-leaf/90">
-              Open
-            </button>
-          </article>
+            <article key={action.title} className="rounded-xl border border-ink/10 bg-white p-5 shadow-soft">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-xl">
+                {action.icon}
+              </div>
+              <h2 className="mt-4 text-lg font-bold text-ink">{action.title}</h2>
+              <p className="mt-2 text-sm text-ink/65">{action.description}</p>
+              <button
+                type="button"
+                onClick={() => navigate(action.to)}
+                className="focus-ring mt-4 rounded-md bg-leaf px-3 py-2 text-sm font-semibold text-white transition hover:bg-leaf/90"
+              >
+                Open
+              </button>
+            </article>
         ))}
       </div>
 

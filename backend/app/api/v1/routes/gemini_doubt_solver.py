@@ -1,8 +1,11 @@
+import json
+
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 import httpx
 
 from app.core.config import settings
+from app.utils.demo_responses import get_demo_doubt_answer
 
 router = APIRouter()
 
@@ -20,10 +23,12 @@ class DoubtResponse(BaseModel):
 @router.post("", response_model=DoubtResponse, status_code=status.HTTP_200_OK)
 async def solve_doubt(payload: DoubtRequest):
     if not settings.gemini_api_key:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Gemini API key is not configured.",
-        )
+        # Demo mode - return realistic mock answer
+        return {
+            "question": payload.question,
+            "answer": get_demo_doubt_answer(payload.question),
+            "language": "Marathi",
+        }
 
     prompt = (
         "You are helping a school student. Answer the student's question in simple Marathi. "
@@ -44,9 +49,21 @@ async def solve_doubt(payload: DoubtRequest):
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == status.HTTP_429_TOO_MANY_REQUESTS and settings.app_env.lower() == "development":
+            return {
+                "question": payload.question,
+                "answer": get_demo_doubt_answer(payload.question),
+                "language": "Marathi",
+            }
         detail = exc.response.text
         raise HTTPException(status_code=exc.response.status_code, detail=detail) from exc
     except httpx.RequestError as exc:
+        if settings.app_env.lower() == "development":
+            return {
+                "question": payload.question,
+                "answer": get_demo_doubt_answer(payload.question),
+                "language": "Marathi",
+            }
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
 
     try:
@@ -55,8 +72,6 @@ async def solve_doubt(payload: DoubtRequest):
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Unexpected Gemini API response.")
 
     try:
-        import json
-
         parsed_payload = json.loads(raw_text)
         if isinstance(parsed_payload, dict) and isinstance(parsed_payload.get("answer"), str):
             answer = parsed_payload["answer"].strip()

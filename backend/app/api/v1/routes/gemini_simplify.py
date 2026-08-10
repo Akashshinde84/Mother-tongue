@@ -5,6 +5,7 @@ import json
 import httpx
 
 from app.core.config import settings
+from app.utils.demo_responses import get_demo_simplified_text
 
 router = APIRouter()
 
@@ -22,10 +23,12 @@ class SimplifyResponse(BaseModel):
 @router.post("", response_model=SimplifyResponse, status_code=status.HTTP_200_OK)
 async def simplify_educational_content(payload: SimplifyRequest):
     if not settings.gemini_api_key:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Gemini API key is not configured.",
-        )
+        # Demo mode - return realistic mock simplification
+        return {
+            "original_text": payload.text,
+            "simplified_text": get_demo_simplified_text(payload.text),
+            "language": "Marathi",
+        }
 
     prompt = (
         "Explain the following educational content in simple Marathi. "
@@ -49,9 +52,21 @@ async def simplify_educational_content(payload: SimplifyRequest):
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == status.HTTP_429_TOO_MANY_REQUESTS and settings.app_env.lower() == "development":
+            return {
+                "original_text": payload.text,
+                "simplified_text": get_demo_simplified_text(payload.text),
+                "language": "Marathi",
+            }
         detail = exc.response.text
         raise HTTPException(status_code=exc.response.status_code, detail=detail) from exc
     except httpx.RequestError as exc:
+        if settings.app_env.lower() == "development":
+            return {
+                "original_text": payload.text,
+                "simplified_text": get_demo_simplified_text(payload.text),
+                "language": "Marathi",
+            }
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
 
     try:

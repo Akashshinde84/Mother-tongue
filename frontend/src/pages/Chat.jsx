@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { solveDoubt } from "../services/api";
+import { clearAuthSession, solveDoubt } from "../services/api";
 import { createHistoryItem } from "../services/history";
 
 const INITIAL_MESSAGES = [
@@ -53,13 +53,6 @@ export default function Chat() {
     try {
       const data = await solveDoubt(trimmed);
 
-      await createHistoryItem({
-        item_type: "question",
-        title: "Doubt answered",
-        summary: trimmed,
-        content: data?.answer || "",
-      });
-
       const assistantMessage = {
         id: Date.now() + 1,
         role: "assistant",
@@ -67,6 +60,21 @@ export default function Chat() {
       };
 
       setMessages((current) => [...current, assistantMessage]);
+
+      try {
+        await createHistoryItem({
+          item_type: "question",
+          title: "Doubt answered",
+          summary: trimmed,
+          content: data?.answer || "",
+        });
+      } catch (historyError) {
+        // A backend restart can invalidate users stored by the development-only
+        // in-memory database. Do not discard a valid doubt-solver response.
+        if (historyError?.status === 401) {
+          clearAuthSession();
+        }
+      }
     } catch (error) {
       const fallbackMessage = {
         id: Date.now() + 2,

@@ -1,3 +1,4 @@
+import base64
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from app.core.config import settings
 
 router = APIRouter()
 
-AUDIO_DIR = Path(__file__).resolve().parents[4] / "uploads" / "audio"
+AUDIO_DIR = Path(__file__).resolve().parent.parent.parent.parent / "uploads" / "audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -71,7 +72,7 @@ async def synthesize_speech(payload: TextToSpeechRequest):
     file_name = f"{uuid4()}.mp3"
     file_path = AUDIO_DIR / file_name
     try:
-        file_path.write_bytes(__import__("base64").b64decode(audio_content))
+        file_path.write_bytes(base64.b64decode(audio_content))
     except Exception as exc:  # pragma: no cover - defensive
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
 

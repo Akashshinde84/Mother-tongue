@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     mongodb_db_name: str = "mother_tongue_bridge"
     gemini_api_key: str = ""
     google_tts_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-flash-latest"
 
     model_config = SettingsConfigDict(
         env_file=".env",
