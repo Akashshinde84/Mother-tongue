@@ -1,0 +1,47 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+
+# Python environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.coverage
+htmlcov/
+
+# Frontend dependencies/builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Logs, local IDE/OS state, database files
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+data/
+dump/
+.phase8/
+.phase9/
+.phase10/
+test-results/
+playwright-report/
+*.bson
+*.sqlite
+*.sqlite3
+*.db
+.mypy_cache/
+.ruff_cache/

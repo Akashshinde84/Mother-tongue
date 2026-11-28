@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {"plain": {"format": "%(message)s"}},
+  "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain", "stream": "ext://sys.stdout"}},
+  "root": {"handlers": ["console"], "level": "WARNING"},
+  "loggers": {
+    "mother_tongue.requests": {"handlers": ["console"], "level": "INFO", "propagate": false},
+    "uvicorn.access": {"handlers": [], "level": "CRITICAL", "propagate": false},
+    "httpx": {"level": "WARNING"},
+    "anthropic": {"level": "WARNING"},
+    "pymongo": {"level": "WARNING"}
+  }
+}
