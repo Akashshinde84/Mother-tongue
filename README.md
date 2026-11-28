@@ -45,12 +45,13 @@ npm run preview
 
 ## GitHub Pages deployment
 
-1. Push this repository to GitHub.
-2. Set the Vite base in `frontend/vite.config.js` to `/<repository-name>/`.
-3. In GitHub, open **Settings > Pages** and select **GitHub Actions**.
-4. Push to `master` or `main`; `.github/workflows/deploy.yml` will build and deploy `frontend/dist`.
+Repository: [Akashshinde84/Mother-tongue](https://github.com/Akashshinde84/Mother-tongue).
 
-This repository currently has no configured Git remote. A GitHub repository owner and Pages base name must be confirmed before pushing.
+1. In GitHub, open **Settings > Pages** and select **GitHub Actions** as the source.
+2. Under **Settings > Environments > github-pages**, allow the `master` branch in the deployment branch rules.
+3. Push to `master`; `.github/workflows/deploy.yml` runs tests, builds the app, and deploys `frontend/dist`.
+
+The Vite base path is configured for `/Mother-tongue/`. GitHub Actions workflow runs are visible in the repository's **Actions** tab.
 
 ## Storage and limitations
 
