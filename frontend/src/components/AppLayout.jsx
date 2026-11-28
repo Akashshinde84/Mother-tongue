@@ -7,7 +7,6 @@ import Icon from "./Icon.jsx";
 const navigation = [
   ["/dashboard", "home", "Overview"],
   ["/lessons", "book", "Courses & lessons"],
-  ["/chat", "chat", "AI tutor"],
   ["/flashcards", "book", "Flashcards"],
   ["/speaking", "chat", "Speaking"],
   ["/translate", "globe", "Translation"],
@@ -75,11 +74,6 @@ function Shell() {
             >
               <Icon name={icon} />
               <span>{label}</span>
-              {path === "/chat" && (
-                <span className="nav-pill" aria-hidden="true">
-                  AI
-                </span>
-              )}
             </NavLink>
           ))}
         </nav>
@@ -93,8 +87,8 @@ function Shell() {
             New possibilities.
           </h3>
           <p>A new word today. A new connection tomorrow.</p>
-          <Link to="/chat">
-            Let’s practice <Icon name="arrow" size={17} />
+          <Link to="/lessons">
+            Explore lessons <Icon name="arrow" size={17} />
           </Link>
         </div>
         <div className="sidebar-bottom">

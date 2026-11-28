@@ -27,7 +27,6 @@ export function createProfile({ name, nativeLanguage, targetLanguage, level }) {
     completedLessons: [],
     quizResults: [],
     activities: [],
-    chatHistory: [],
     translationHistory: [],
     dailyGoal: 15,
   };

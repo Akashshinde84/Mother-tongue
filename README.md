@@ -8,7 +8,6 @@ A browser-only multilingual learning platform built with React and Vite.
 - Six target languages: English, Marathi, Hindi, Spanish, French, and German
 - Beginner lesson courses with vocabulary, examples, exercises, and quizzes
 - Flashcards, quiz review and retry, and calculated local progress
-- Rule-based learning assistant
 - Local dictionary translation and basic grammar correction
 - Browser text-to-speech and speech-recognition practice
 - Progress export/import and achievement tracking
@@ -57,4 +56,4 @@ This repository currently has no configured Git remote. A GitHub repository owne
 
 Profiles and progress remain in the current browser. Clearing site data removes them unless a JSON backup was exported.
 
-The smart assistant is rule-based. Translation is limited to exact vocabulary and phrases in the bundled datasets. Grammar correction supports selected basic rules. Speech support depends on the browser and operating system. Speech recognition text matching is not a phonetic pronunciation assessment.
+Translation is limited to exact vocabulary and phrases in the bundled datasets. Grammar correction supports selected basic rules. Speech support depends on the browser and operating system. Speech recognition text matching is not a phonetic pronunciation assessment.

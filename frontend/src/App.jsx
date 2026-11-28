@@ -16,7 +16,6 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Lessons from "./pages/Lessons.jsx";
 import LessonDetail from "./pages/LessonDetail.jsx";
 import Quiz from "./pages/Quiz.jsx";
-import Chat from "./pages/Chat.jsx";
 import AIWriting from "./pages/AIWriting.jsx";
 import Profile from "./pages/Profile.jsx";
 import Flashcards from "./pages/Flashcards.jsx";
@@ -65,7 +64,6 @@ export default function App() {
             />
             <Route path="/lessons/:id" element={<LessonDetail />} />
             <Route path="/quiz/:lessonId" element={<Quiz />} />
-            <Route path="/chat" element={<Chat />} />
             <Route
               path="/translate"
               element={<AIWriting key="translate" mode="translate" />}

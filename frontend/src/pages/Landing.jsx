@@ -55,7 +55,7 @@ export default function Landing() {
             </div>
             <div className="hero-note">
               <Icon name="check" size={16} />
-              Guided lessons <span>·</span> AI conversation practice{" "}
+              Guided lessons <span>·</span> Speaking practice{" "}
               <span>·</span> Real progress
             </div>
           </div>
@@ -109,8 +109,8 @@ export default function Landing() {
               [
                 "02",
                 "chat",
-                "Let the conversation begin",
-                "Try a sentence with your AI tutor. Ask a question, practice an introduction, or simply say hello.",
+                "Practice a new phrase",
+                "Listen to lesson examples, speak them aloud, and build confidence one phrase at a time.",
               ],
               [
                 "03",
@@ -166,7 +166,7 @@ export default function Landing() {
               </li>
               <li>
                 <Icon name="check" />
-                An AI tutor for conversation practice
+                Browser-based speaking practice
               </li>
               <li>
                 <Icon name="check" />

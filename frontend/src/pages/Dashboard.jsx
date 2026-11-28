@@ -15,8 +15,8 @@ export default function Dashboard() {
     <PageHeading eyebrow="YOUR LEARNING JOURNEY" title={`Good to see you, ${profile?.name || "learner"}.`} description="Make a little time for something that opens up your world." />
     <section className="welcome-banner">
       <div><span className="badge badge-light"><Icon name="leaf" size={14} />Your {profile?.targetLanguage} journey</span>
-        <h2>Big connections start<br />with small conversations.</h2><p>One lesson. One new word. One step closer to feeling at home in another language.</p>
-        <Link to="/chat" className="button button-lime">Practice with the local assistant <Icon name="arrow" size={17} /></Link>
+        <h2>Big connections start<br />with small discoveries.</h2><p>One lesson. One new word. One step closer to feeling at home in another language.</p>
+        <Link to="/lessons" className="button button-lime">Explore your lessons <Icon name="arrow" size={17} /></Link>
       </div><Illustration compact />
     </section>
     <section className="stats-grid" aria-label="Your learning statistics">
