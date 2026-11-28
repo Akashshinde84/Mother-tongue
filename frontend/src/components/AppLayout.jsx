@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import api from "../api/client.js";
-import { errorMessage } from "../api/errors.js";
 import { AccountProvider, useAccount } from "../context/LearningContext.jsx";
+import { signOutProfile } from "../services/storage.js";
 import { Alert, Brand } from "./UI.jsx";
 import Icon from "./Icon.jsx";
 const navigation = [
   ["/dashboard", "home", "Overview"],
   ["/lessons", "book", "Courses & lessons"],
   ["/chat", "chat", "AI tutor"],
+  ["/flashcards", "book", "Flashcards"],
+  ["/speaking", "chat", "Speaking"],
   ["/translate", "globe", "Translation"],
   ["/grammar", "book", "Grammar coach"],
+  ["/progress", "chart", "Progress"],
   ["/profile", "user", "My profile"],
 ];
 function Shell() {
@@ -23,21 +25,9 @@ function Shell() {
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
-  const logout = async () => {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      await api.post("/api/auth/logout");
-      localStorage.removeItem("token");
-      window.location.assign("/login");
-    } catch (error) {
-      setError(
-        errorMessage(error, "Could not confirm logout. Please try again."),
-      );
-    } finally {
-      setBusy(false);
-    }
+  const logout = () => {
+    signOutProfile();
+    window.location.hash = "/login";
   };
   return (
     <div

@@ -1,9 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import useResource from "../hooks/useResource.js";
+import { getActiveProfile, readState, switchProfile, updateActiveProfile, writeState } from "../services/storage.js";
 const AccountContext = createContext(null);
 const PreferencesContext = createContext(null);
 export function AccountProvider({ children }) {
-  const account = useResource("/api/auth/me");
+  const [profile, setProfile] = useState(() => getActiveProfile());
+  const account = {
+    data: profile,
+    loading: false,
+    error: "",
+    setData: setProfile,
+    retry: () => setProfile(getActiveProfile()),
+  };
   return (
     <AccountContext.Provider value={account}>
       {children}

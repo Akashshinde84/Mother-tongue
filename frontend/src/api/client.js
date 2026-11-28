@@ -1,31 +1,21 @@
-// DAY 3 — Shared axios instance
-// Attaches the JWT token (stored in localStorage after login) to every
-// request automatically, and points at the FastAPI backend.
+const api = {
+  defaults: { adapter: null },
+  async request(config) {
+    const resolved = typeof config === "string" ? { url: config, method: "get" } : config;
+    if (this.defaults.adapter) {
+      const normalized = {
+        ...resolved,
+        method: (resolved.method || "get").toLowerCase(),
+        data: typeof resolved.data === "string" ? resolved.data : resolved.data ? JSON.stringify(resolved.data) : undefined,
+      };
+      return this.defaults.adapter(normalized);
+    }
+    throw new Error("A backend API is not configured. This application uses browser-local storage.");
+  },
+  get(url, config = {}) { return this.request({ ...config, url, method: "get" }); },
+  post(url, data, config = {}) { return this.request({ ...config, url, data, method: "post" }); },
+  patch(url, data, config = {}) { return this.request({ ...config, url, data, method: "patch" }); },
+  delete(url, config = {}) { return this.request({ ...config, url, method: "delete" }); },
+};
 
-import axios from 'axios'
-import { expireSession } from './session.js'
-
-const api = axios.create({
-  baseURL: import.meta.env?.VITE_API_URL || (import.meta.env?.PROD ? '/' : 'http://localhost:8000'),
-  timeout: 15000,
-})
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
-
-api.interceptors.response.use((response) => response, (error) => {
-  const sentToken = error.config?.headers?.Authorization
-  const currentToken = localStorage.getItem('token')
-  if (error.response?.status === 401 && sentToken === `Bearer ${currentToken}` &&
-      !['/api/auth/login', '/api/auth/register'].includes(error.config?.url)) {
-    expireSession()
-  }
-  return Promise.reject(error)
-})
-
-export default api
+export default api;

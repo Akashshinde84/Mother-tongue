@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import {
-  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { hasSession, expireSession } from "./api/session.js";
+import { getActiveProfile } from "./services/storage.js";
 import { PreferencesProvider } from "./context/LearningContext.jsx";
 import AppLayout from "./components/AppLayout.jsx";
 import Landing from "./pages/Landing.jsx";
@@ -19,17 +19,14 @@ import Quiz from "./pages/Quiz.jsx";
 import Chat from "./pages/Chat.jsx";
 import AIWriting from "./pages/AIWriting.jsx";
 import Profile from "./pages/Profile.jsx";
+import Flashcards from "./pages/Flashcards.jsx";
+import Progress from "./pages/Progress.jsx";
+import Speaking from "./pages/Speaking.jsx";
 import { EmptyState } from "./components/UI.jsx";
 import { Link } from "react-router-dom";
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 function ProtectedRoute({ children }) {
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!hasSession()) expireSession();
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return hasSession() ? children : <Navigate to="/login" replace />;
+  return getActiveProfile() ? children : <Navigate to="/login" replace />;
 }
 function RouteFocus() {
   const { pathname, hash } = useLocation();
@@ -47,7 +44,7 @@ function RouteFocus() {
 export default function App() {
   return (
     <ErrorBoundary><PreferencesProvider>
-      <BrowserRouter>
+      <HashRouter>
         <RouteFocus />
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -78,6 +75,9 @@ export default function App() {
               element={<AIWriting key="grammar" mode="grammar" />}
             />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/flashcards" element={<Flashcards />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/speaking" element={<Speaking />} />
             <Route
               path="/settings"
               element={<Navigate to="/profile#preferences" replace />}
@@ -103,7 +103,7 @@ export default function App() {
             }
           />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </PreferencesProvider></ErrorBoundary>
   );
 }
