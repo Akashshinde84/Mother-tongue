@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useAccount } from "../context/LearningContext.jsx";
 import { CURRICULUM } from "../data/curriculum.js";
 import { PageHeading } from "../components/UI.jsx";
+import { speakText, speechLanguage } from "../voice/speech.js";
 
 export default function Speaking() {
   const { data: profile } = useAccount();
@@ -13,11 +14,8 @@ export default function Speaking() {
   const recognitionRef = useRef(null);
   const languageCodes = { English:"en-US", Marathi:"mr-IN", Hindi:"hi-IN", Spanish:"es-ES", French:"fr-FR", German:"de-DE" };
   const speak = () => {
-    if (!window.speechSynthesis) { setMessage("Text-to-speech is unavailable. Use the text alternative."); return; }
-    const utterance = new SpeechSynthesisUtterance(expected);
-    utterance.lang = languageCodes[profile?.targetLanguage] || "en-US";
-    utterance.rate = speed;
-    window.speechSynthesis.speak(utterance);
+    const result = speakText(expected, speechLanguage(profile?.targetLanguage) || "en-US", speed);
+    setMessage(result.message);
   };
   const listen = () => {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;

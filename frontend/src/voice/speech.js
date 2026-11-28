@@ -66,3 +66,29 @@ export const recognitionError = code => ({
   'language-not-supported': 'Your browser does not support recognition for this language.',
   'aborted': 'Listening was cancelled. You can retry.'
 })[code] || 'Speech recognition is unavailable right now. You can continue with text practice.';
+
+export function speakText(text, language, rate = 1) {
+  if (!text?.trim()) return { ok: false, message: "There is no text to pronounce." };
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    return { ok: false, message: "Text-to-speech is unavailable in this browser. Read the text instead." };
+  }
+  try {
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices?.() || [];
+    const voice = matchingVoice(voices, language);
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = voice?.lang || language || "en-US";
+    utterance.rate = Math.min(1.5, Math.max(0.5, rate));
+    if (voice) utterance.voice = voice;
+    synth.cancel();
+    synth.speak(utterance);
+    return {
+      ok: true,
+      message: voice
+        ? `Playing pronunciation with a ${voice.lang} voice.`
+        : `Speech started with the browser's available voice.`
+    };
+  } catch {
+    return { ok: false, message: "Audio playback could not start. Try again or continue with the written text." };
+  }
+}

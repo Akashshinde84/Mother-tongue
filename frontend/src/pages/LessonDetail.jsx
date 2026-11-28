@@ -4,6 +4,7 @@ import { getLesson } from "../data/curriculum.js";
 import { recordLessonComplete, getActiveProfile } from "../services/storage.js";
 import { Alert, PageHeading } from "../components/UI.jsx";
 import Icon from "../components/Icon.jsx";
+import { speakText, speechLanguage } from "../voice/speech.js";
 
 export default function LessonDetail() {
   const { id } = useParams();
@@ -20,11 +21,8 @@ export default function LessonDetail() {
     } catch (err) { setError(err.message); }
   };
   const speak = (text) => {
-    if (!window.speechSynthesis) { setError("Speech is unavailable in this browser. Text practice is still available."); return; }
-    const codes = { English:"en-US", Marathi:"mr-IN", Hindi:"hi-IN", Spanish:"es-ES", French:"fr-FR", German:"de-DE" };
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = codes[lesson.language] || "en-US";
-    window.speechSynthesis.speak(utterance);
+    const result = speakText(text, speechLanguage(lesson.language) || "en-US");
+    setError(result.ok ? "" : result.message);
   };
   return <>
     <Link to="/lessons" className="back-link"><Icon name="back" size={17} />Back to courses</Link>

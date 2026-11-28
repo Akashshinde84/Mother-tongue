@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { matchingVoice, speechCapabilities } from './speech.js';
+import { matchingVoice, speakText, speechCapabilities } from './speech.js';
 const Context = createContext(null);
 export const useVoice = () => useContext(Context);
 export function VoiceProvider({
@@ -46,36 +46,21 @@ export function VoiceProvider({
     };
   }, [capabilities.synthesis]);
   function speak(text, language, rate = 1) {
-    const voice = matchingVoice(voices, language);
-    if (!capabilities.synthesis || !voice || listening || !text.trim() || text.length > 2000) return;
+    if (!capabilities.synthesis || listening || !text.trim() || text.length > 2000) return;
     stop();
     const request = ++generation.current;
-    const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.rate = rate;
-    utterance.onend = () => {
+    const result = speakText(text, language, rate);
+    setStatus(result.message);
+    setSpeaking(result.ok);
+    active.current = result.ok ? text : null;
+    if (!result.ok) return;
+    window.setTimeout(() => {
       if (generation.current === request) {
         setSpeaking(false);
-        setStatus('Playback finished.');
+        if (active.current === text) setStatus("Playback finished.");
         active.current = null;
       }
-    };
-    utterance.onerror = () => {
-      if (generation.current === request) {
-        setSpeaking(false);
-        setStatus('Audio playback failed. Try again or continue reading.');
-        active.current = null;
-      }
-    };
-    active.current = utterance;
-    setSpeaking(true);
-    setStatus('Playing pronunciation.');
-    try {
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      utterance.onerror();
-    }
+    }, Math.min(5000, 300 + text.length * 80));
   }
   return <Context.Provider value={{
     ...capabilities,
@@ -96,6 +81,6 @@ export function PronunciationButton({
 }) {
   const voice = useVoice();
   if (!voice) return null;
-  const available = voice.synthesis && matchingVoice(voice.voices, language) && text.trim() && text.length <= 2000;
-  return <button className="voice-button" type="button" disabled={!available || voice.listening} onClick={() => voice.speak(text, language, rate)} aria-label={`${label}: ${text}`} title={available ? `Listen in ${language}` : 'No matching device voice is available. Reading still works.'}>{label}</button>;
+  const available = voice.synthesis && text.trim() && text.length <= 2000;
+  return <button className="voice-button" type="button" disabled={!available || voice.listening} onClick={() => voice.speak(text, language, rate)} aria-label={`${label}: ${text}`} title={available ? `Listen in ${language}` : 'Text-to-speech is unavailable. Reading still works.'}>{label}</button>;
 }
