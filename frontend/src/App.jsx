@@ -93,7 +93,7 @@ export default function App() {
                   description="This page doesn’t exist. Let’s get you somewhere useful."
                 >
                   <Link
-                    to={hasSession() ? "/dashboard" : "/"}
+                    to={getActiveProfile() ? "/dashboard" : "/"}
                     className="button"
                   >
                     Back to your journey
