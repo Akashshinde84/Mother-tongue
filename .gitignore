@@ -33,6 +33,8 @@ coverage/
 .DS_Store
 Thumbs.db
 data/
+!frontend/src/data/
+!frontend/src/data/**
 dump/
 .phase8/
 .phase9/
