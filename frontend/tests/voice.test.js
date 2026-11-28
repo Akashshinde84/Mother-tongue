@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareSpeech, words, matchingVoice, speechLanguage, speechCapabilities, recognitionError } from '../src/voice/speech.js';
+import { compareSpeech, words, matchingVoice, speechLanguage, speechCapabilities, recognitionError, speakText } from '../src/voice/speech.js';
 test('speech capability detection does not assume microphone or TTS support', () => {
   assert.deepEqual(speechCapabilities({}), {
     synthesis: false,
@@ -48,4 +48,32 @@ test('speech errors use useful messages without raw browser details', () => {
   assert.match(recognitionError('not-allowed'), /permission was denied/);
   assert.match(recognitionError('network'), /could not connect/);
   assert.match(recognitionError('private internal error'), /continue with text/);
+});
+
+test('text-to-speech does not claim playback when a matching language voice is missing', () => {
+  let spoken = false;
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  class Utterance {
+    constructor(text) { this.text = text; }
+  }
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      SpeechSynthesisUtterance: Utterance,
+      speechSynthesis: {
+        getVoices: () => [{ lang: 'en-US' }],
+        cancel() {},
+        speak() { spoken = true; },
+      },
+    },
+  });
+  try {
+    const result = speakText('नमस्कार', 'mr-IN');
+    assert.equal(result.ok, false);
+    assert.match(result.message, /No Marathi speech voice is available/);
+    assert.equal(spoken, false);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
+    else delete globalThis.window;
+  }
 });

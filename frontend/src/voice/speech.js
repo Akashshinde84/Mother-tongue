@@ -76,17 +76,29 @@ export function speakText(text, language, rate = 1) {
     const synth = window.speechSynthesis;
     const voices = synth.getVoices?.() || [];
     const voice = matchingVoice(voices, language);
+    if (!voice) {
+      const languageName = {
+        "en-US": "English",
+        "hi-IN": "Hindi",
+        "mr-IN": "Marathi",
+        "es-ES": "Spanish",
+        "fr-FR": "French",
+        "de-DE": "German"
+      }[language] || language;
+      return {
+        ok: false,
+        message: `No ${languageName} speech voice is available in this browser. Install that language's speech voice in your device settings, or choose a language with an available voice.`
+      };
+    }
     const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.lang = voice?.lang || language || "en-US";
+    utterance.lang = voice.lang;
     utterance.rate = Math.min(1.5, Math.max(0.5, rate));
-    if (voice) utterance.voice = voice;
+    utterance.voice = voice;
     synth.cancel();
     synth.speak(utterance);
     return {
       ok: true,
-      message: voice
-        ? `Playing pronunciation with a ${voice.lang} voice.`
-        : `Speech started with the browser's available voice.`
+      message: `Playing pronunciation with a ${voice.lang} voice.`
     };
   } catch {
     return { ok: false, message: "Audio playback could not start. Try again or continue with the written text." };
