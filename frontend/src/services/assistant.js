@@ -16,7 +16,7 @@ export function answerAssistant(question, profile) {
     return `Your next useful lesson is "${lesson.title}". It teaches practical beginner vocabulary.`;
   }
   const translation = CURRICULUM.flatMap((lesson) => lesson.vocabulary_details.map((detail, index) => ({ word: lesson.vocabulary[index], meaning: detail.meaning, lesson })))
-    .find((entry) => lower.includes(entry.word.toLowerNormal?.() || entry.word.toLowerCase()) || lower.includes(entry.meaning));
+    .find((entry) => lower.includes(entry.word.toLowerCase()) || lower.includes(entry.meaning.toLowerCase()));
   if (translation) return `"${translation.word}" means "${translation.meaning}" in English. It appears in the ${translation.lesson.title} lesson.`;
   const translationMatch = translateText(text.replace(/^translate\s+/i, "").trim(), "English", profile?.targetLanguage);
   if (translationMatch.found) return `A local translation is available: "${translationMatch.text}".`;
